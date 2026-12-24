@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>STARFALL HUNTER 星骸猎场 — purify a beast, its land flips gold | 12 beasts, 36 upgrades, 5 biomes, 60 landmarks, endless</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b0616;color:#f4ead2;
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;line-height:1.55;
+ -webkit-font-smoothing:antialiased}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{display:flex;gap:10px;align-items:center;padding:6px 12px;background:linear-gradient(90deg,#1a0b33,#2a1450 55%,#4a2c00);border-bottom:2px solid #d9a441;flex-wrap:wrap;z-index:5}
+#top h1{font-size:19px;letter-spacing:1px;color:#ffd977;white-space:nowrap}
+#top h1 small{color:#c9a6ff;font-size:11px;letter-spacing:2px}
+#hook{font-size:12.5px;color:#e8dcff;flex:1;min-width:200px}
+#hook b{color:#ffd977}
+.pill{background:#0008;border:1px solid #d9a44188;border-radius:999px;padding:2px 10px;font-size:12px;white-space:nowrap}
+.pill b{color:#ffd977}
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#counts{background:#120826;border-top:2px solid #d9a441;color:#e8dcff;font-size:11.5px;letter-spacing:.6px;
+ padding:5px 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:5}
+#counts b{color:#ffd977}
+.panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#07030fb8;z-index:20;padding:14px}
+.panel.on{display:flex}
+.card{background:linear-gradient(160deg,#22104a,#120826 60%,#2e1c05);border:2px solid #d9a441;border-radius:16px;
+ max-width:860px;width:100%;max-height:92%;overflow:auto;padding:20px 22px;box-shadow:0 18px 60px #000c}
+.card h2{color:#ffd977;font-size:24px;margin-bottom:6px}
+.card h3{color:#c9a6ff;margin:14px 0 6px;font-size:15px}
+.card p{font-size:14px;color:#efe6ff}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid #d9a441;background:#3a1c00;color:#ffd977;
+ padding:10px 18px;font-size:15px;font-weight:700}
+button:hover,button:focus-visible{background:#d9a441;color:#1a0b33;outline:3px solid #fff3}
+button.ghost{background:#1a0b33;color:#c9a6ff;border-color:#7b5cc9}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.choice{text-align:left;background:#1c0d3d;border:2px solid #7b5cc9;border-radius:14px;padding:14px;color:#f4ead2;font-weight:400}
+.choice:hover,.choice:focus-visible{border-color:#ffd977;background:#2e1c05;color:#fff}
+.choice .ic{font-size:30px;display:block}
+.choice b{color:#ffd977;font-size:16px;display:block;margin:4px 0}
+.choice span{font-size:13px;color:#d9ccff;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px}
+.cell{background:#ffffff10;border:1px solid #7b5cc966;border-radius:10px;padding:8px 10px;font-size:12.5px}
+.cell b{color:#ffd977;display:block;font-size:13.5px}
+.cell.done{border-color:#ffd977;background:#d9a44122}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#120826e8;border:1.5px solid #ffd977;
+ color:#ffe9b0;border-radius:999px;padding:7px 18px;font-size:14px;font-weight:700;z-index:15;opacity:0;transition:opacity .25s;pointer-events:none;max-width:94%;text-align:center}
+#toast.on{opacity:1}
+#bossbar{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);width:min(640px,92%);z-index:12;display:none;text-align:center}
+#bossbar.on{display:block}
+#bossname{font-size:15px;font-weight:800;color:#ffb3ff;text-shadow:0 2px 8px #000;letter-spacing:1px}
+#bosstrack{height:16px;background:#000a;border:2px solid #c9a6ff;border-radius:999px;overflow:hidden;margin-top:3px}
+#bossfill{height:100%;width:100%;background:linear-gradient(90deg,#ff2e88,#b26bff,#ffd977);transition:width .15s}
+#touch{position:absolute;inset:auto 0 0 0;display:none;justify-content:space-between;align-items:flex-end;padding:0 14px 54px;z-index:11;pointer-events:none}
+body.touch #touch{display:flex}
+#stick{width:118px;height:118px;border-radius:50%;border:2px solid #ffffff55;background:#0006;position:relative;pointer-events:auto;touch-action:none}
+#nub{width:50px;height:50px;border-radius:50%;background:#ffd977cc;position:absolute;left:34px;top:34px}
+.tbtns{display:grid;grid-template-columns:repeat(2,64px);gap:10px;pointer-events:auto}
+.tbtns button{width:64px;height:64px;border-radius:50%;padding:0;font-size:13px;background:#1a0b33cc}
+@media(max-width:640px){#top h1{font-size:15px}#hook{display:none}.choices{grid-template-columns:1fr}.card{padding:16px}
+ #toast{top:78px;font-size:12.5px}#counts{white-space:normal;font-size:10.5px;line-height:1.4}}
+</style></head><body>
+<div id="wrap">
+ <div id="top">
+  <h1>星骸猎场 <small>STARFALL HUNTER</small></h1>
+  <div id="hook">陨星污染了大陆——<b>每净化一只星骸巨兽，它脚下的地形、天气与怪物当场变样</b>，地图一刀一刀打回来。跟着<b>咆哮涟漪</b>走。</div>
+  <span class="pill">❤ <b id="hp">100</b></span>
+  <span class="pill">✦ 星核 <b id="cores">0</b></span>
+  <span class="pill">🗺 净化 <b id="pur">0/5</b></span>
+  <span class="pill" id="wx">天气 —</span>
+ </div>
+ <div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="toast"></div>
+  <div id="bossbar"><div id="bossname"></div><div id="bosstrack"><div id="bossfill"></div></div></div>
+  <div id="touch">
+    <div id="stick"><div id="nub"></div></div>
+    <div class="tbtns">
+      <button id="tAtk">⚔ 斩</button><button id="tRoll">🌀 滚</button>
+      <button id="tUlt">🌠 大招</button><button id="tMap">🗺 地图</button>
+    </div>
+  </div>
+  <div class="panel on" id="pStart"><div class="card">
+    <h2>🌠 星骸猎场</h2>
+    <p>陨星碎片把环形大陆染成<b style="color:#c9a6ff">紫黑污染区</b>。你提星刃猎杀星骸巨兽——<b style="color:#ffd977">每净化一只，它脚下立刻翻成金色净化区</b>：地形回春、天气放晴、怪物退化。净化 5 大区域，唤醒中央的最终巨兽。</p>
+    <h3>怎么玩（10 秒上手）</h3>
+    <p>🏃 <b>WASD / 摇杆 / 点地</b>移动　⚔ <b>鼠标点击 / J</b> 连段斩（3 连击）　🌀 <b>空格 / K</b> 翻滚（无敌帧）　🌠 <b>Q</b> 星陨大招<br>
+    👂 巨兽的<b>咆哮涟漪</b>会从它所在方向一圈圈扩来——涟漪越密越近，顺着走。🗺 <b>M</b> 地图　📖 <b>C</b> 图鉴　🔇 静音是 <b>N</b>　💾 自动存档，死亡掉一半星核、不清档。</p>
+    <div class="btnrow">
+      <button id="bStart">⚔ 提刃出发</button>
+      <button class="ghost" id="bContinue">继续存档</button>
+      <button class="ghost" id="bEndless">♾ 无尽模式</button>
+    </div>
+    <p style="margin-top:10px;font-size:12.5px;color:#b9a8e8" id="startCounts"></p>
+  </div></div>
+  <div class="panel" id="pPick"><div class="card">
+    <h2>✦ 星核强化 · 三选一</h2><p id="pickWhy">巨兽净化，星核迸裂——挑一枚嵌进星刃。</p>
+    <div class="choices" id="choices"></div>
+  </div></div>
+  <div class="panel" id="pMap"><div class="card">
+    <h2>🗺 环形大陆</h2><p>紫黑＝污染，金色＝已净化。金线是你的猎杀路线，✦ 是巨兽，◆ 是地标。步行可横穿全图。</p>
+    <canvas id="mapCv" width="780" height="460" style="position:static;width:100%;height:auto;border-radius:12px;margin-top:10px"></canvas>
+    <div class="btnrow"><button id="bMapClose">回到猎场</button></div>
+  </div></div>
+  <div class="panel" id="pCodex"><div class="card">
+    <h2>📖 猎人图鉴</h2><div id="codexBody"></div>
+    <div class="btnrow"><button id="bCodexClose">回到猎场</button></div>
+  </div></div>
+  <div class="panel" id="pDead"><div class="card">
+    <h2>💀 星刃熄灭</h2><p id="deadTxt"></p>
+    <div class="btnrow"><button id="bRespawn">在净化区醒来</button></div>
+  </div></div>
+  <div class="panel" id="pWin"><div class="card">
+    <h2>🌅 大陆打回来了</h2><p id="winTxt"></p>
+    <div class="btnrow"><button id="bWinEndless">♾ 进入无尽模式</button><button class="ghost" id="bWinStay">继续逛大陆</button></div>
+  </div></div>
+ </div>
+ <div id="counts"></div>
+</div>
+<!-- 98 modules, load order is the design: data tables first, then combat,
+     panels, draw layers, shot director and the main loop last. -->
+<script src="src/01-biomes-1-3-ash-frost-mire.js"></script>
+<script src="src/02-biomes-4-5-dune-reef-five-total.js"></script>
+<script src="src/03-four-corruption-tiers-juvenile-to-starfall.js"></script>
+<script src="src/04-twenty-species-five-biomes-times-four-tiers.js"></script>
+<script src="src/05-beasts-1-3-ash-frost-mire-guardians.js"></script>
+<script src="src/06-beasts-4-6-dune-reef-guardians-and-sky-falcon.js"></script>
+<script src="src/07-beasts-7-9-turtle-wolf-golem-wanderers.js"></script>
+<script src="src/08-beasts-10-12-jelly-deer-and-final-heart.js"></script>
+<script src="src/09-twelve-beasts-assembled-region-and-hp-scaling.js"></script>
+<script src="src/10-nine-upgrade-stats-blade-to-core-siphon.js"></script>
+<script src="src/11-four-rarities-make-thirty-six-upgrades.js"></script>
+<script src="src/12-twelve-landmark-kinds-craters-to-lighthouses.js"></script>
+<script src="src/13-sixty-landmarks-five-biomes-times-twelve-kinds.js"></script>
+<script src="src/14-quests-twelve-hunts-and-twenty-culls.js"></script>
+<script src="src/15-quests-sixteen-patrols-forty-eight-total.js"></script>
+<script src="src/16-achievements-kills-and-five-purifications.js"></script>
+<script src="src/17-achievements-twelve-beast-hunters.js"></script>
+<script src="src/18-achievements-cores-endless-and-three-specials.js"></script>
+<script src="src/19-counts-self-check-and-starfall-window-hook.js"></script>
+<script src="src/20-world-5200x5200-and-seeded-rng.js"></script>
+<script src="src/21-five-regions-ring-and-sixty-landmark-positions.js"></script>
+<script src="src/22-canvas-context-dpr-aware-resize.js"></script>
+<script src="src/23-state-S-player-stats-and-world-arrays.js"></script>
+<script src="src/30-save-starfall-progress.js"></script>
+<script src="src/31-load-starfall-progress.js"></script>
+<script src="src/32-sparse-high-tone-audio.js"></script>
+<script src="src/33-region-at-position.js"></script>
+<script src="src/34-spawn-mob-biome-tiers.js"></script>
+<script src="src/35-spawn-twelve-beasts.js"></script>
+<script src="src/36-active-beast-guidance-order.js"></script>
+<script src="src/37-toast-guidance-message.js"></script>
+<script src="src/38-floating-damage-numbers.js"></script>
+<script src="src/39-particle-burst-fx.js"></script>
+<script src="src/40-player-damage-death-drop.js"></script>
+<script src="src/41-three-hit-starblade-combo.js"></script>
+<script src="src/42-kill-mob-star-core-reward.js"></script>
+<script src="src/43-kill-beast-region-purification.js"></script>
+<script src="src/44-three-choice-upgrade-draft.js"></script>
+<script src="src/45-apply-upgrade-stats.js"></script>
+<script src="src/46-starfall-ult-aoe.js"></script>
+<script src="src/47-roll-iframes.js"></script>
+<script src="src/48-keyboard-controls.js"></script>
+<script src="src/49-mouse-aim-touch-target.js"></script>
+<script src="src/50-virtual-joystick.js"></script>
+<script src="src/51-touch-action-buttons.js"></script>
+<script src="src/52-show-panel-focus.js"></script>
+<script src="src/55-panel-toggle-map-and-codex.js"></script>
+<script src="src/56-ring-continent-map-gold-vs-violet.js"></script>
+<script src="src/57-map-golden-route-and-landmarks.js"></script>
+<script src="src/58-map-beast-stars-and-player-marker.js"></script>
+<script src="src/59-continent-map-canvas-780x460.js"></script>
+<script src="src/60-codex-beasts-and-species-cells.js"></script>
+<script src="src/61-codex-upgrades-and-achievements.js"></script>
+<script src="src/62-seventy-three-entry-codex.js"></script>
+<script src="src/63-player-movement-roll-and-facing.js"></script>
+<script src="src/64-golden-route-trail-recording.js"></script>
+<script src="src/65-opening-spawn-and-mob-cap.js"></script>
+<script src="src/66-roar-ripples-point-to-beast.js"></script>
+<script src="src/67-mob-ai-chase-bite-knockback.js"></script>
+<script src="src/68-beast-ai-wake-phases-mechanisms.js"></script>
+<script src="src/69-beast-mechanism-ring-summon-charge.js"></script>
+<script src="src/70-hurt-ripple-ring-damage.js"></script>
+<script src="src/71-landmarks-and-endless-waves.js"></script>
+<script src="src/72-particles-floats-ambient-notes.js"></script>
+<script src="src/73-world-update-orchestrator.js"></script>
+<script src="src/74-purification-hud-and-bossbar.js"></script>
+<script src="src/78-starfall-night-gradient-backdrop.js"></script>
+<script src="src/79-violet-corruption-vs-gold-purified.js"></script>
+<script src="src/80-five-biome-texture-speckle.js"></script>
+<script src="src/81-biome-name-purified-or-corrupted.js"></script>
+<script src="src/82-regions-five-biomes-same-frame.js"></script>
+<script src="src/83-central-meteor-crater-heart-lock.js"></script>
+<script src="src/84-hunter-camp-gold-circle-first-screen.js"></script>
+<script src="src/85-hunt-route-gold-line.js"></script>
+<script src="src/86-landmarks-diamonds-nearby-names.js"></script>
+<script src="src/87-roar-ripples-gold-pink-violet.js"></script>
+<script src="src/88-target-edge-arrow-distance.js"></script>
+<script src="src/89-mobs-shadow-eyes-hp-bar.js"></script>
+<script src="src/90-giant-beast-body-locked-vs-awake.js"></script>
+<script src="src/91-starfall-spikes-rotating-crown.js"></script>
+<script src="src/92-giant-beast-core-eyes-name-mech.js"></script>
+<script src="src/93-giant-beasts-all-on-field.js"></script>
+<script src="src/94-hunter-player-sword-arc.js"></script>
+<script src="src/95-ult-bar-starfall-ready.js"></script>
+<script src="src/96-quest-card-top-right.js"></script>
+<script src="src/97-particles-sparkle-burst.js"></script>
+<script src="src/98-floating-damage-text.js"></script>
+<script src="src/99-draw-every-frame-layer-order.js"></script>
+<script src="src/100-counts-strip-always-on.js"></script>
+<script src="src/102-start-game-first-mobs-ready.js"></script>
+<script src="src/103-start-buttons-normal-endless.js"></script>
+<script src="src/104-continue-save-load-purified.js"></script>
+<script src="src/105-respawn-at-purified-region.js"></script>
+<script src="src/106-win-screen-endless-or-stay.js"></script>
+<script src="src/107-boot-resize-spawn-beasts.js"></script>
+<script src="src/108-shot-director-busiest-frame.js"></script>
+<script src="src/113-main-loop-fixed-step-clamp.js"></script>
+<script src="src/114-loop-ignition-first-frame.js"></script>
+</body></html>
