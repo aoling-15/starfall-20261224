@@ -14,22 +14,30 @@ time. Follow the roar ripples: the denser the rings, the closer the beast.
 
 ## The hook, in one frame
 
-Violet corruption vs gold purified land in the same shot, a giant beast with
-its boss bar in the middle, roar ripples pointing the way, your hunt route
-drawn across the ring continent. Purify all 5 regions to wake the final beast
-at the centre; death costs half your star cores, never your save.
+Violet corruption vs gold purified land in the same shot, split by a glowing
+seam: golden grass and flowers on one side, violet thorns and cracks on the
+other. A giant beast with head, horns, claws and tail looms over its boss bar,
+its belly star-core pulsing as the weak point; the gold-armoured hunter's
+starblade arc cuts across the boundary. Roar ripples point the way with a
+bright arc and arrowheads on your side. Purify all 5 regions to wake the
+final beast at the centre; death costs half your star cores, never your save.
 
 ## True counts (computed from the data tables at runtime, self-checked)
 
 - **12 starfall beasts** — 5 region wardens + 6 wanderers + 1 final, each with
-  a named mechanic, a weak point and 3 phases
+  its own real mechanic (charge, ice ring, summon, burrow, breath, dive,
+  crystal armour, twin ambush, triple slam, slow field, vine walls, and the
+  final beast rotating five moves), red telegraphs, a weak point worth ×1.7
+  damage and 3 phases
 - **36 star-core upgrades** — 9 stats × 4 rarities, drafted pick-1-of-3 after
-  every purification
+  every purification, all three picks the same rarity each round
 - **5 biomes** — ash wastes, frost tundra, violet mire, stardust dunes,
   sunken-star reef, each with corrupted/clear weather
 - **20 monster species** — 5 biomes × 4 corruption tiers
-- **60 landmarks** — 5 biomes × 12 kinds, on a walkable ring continent
-- **48 quests** — 12 hunts + 20 culls + 16 pilgrimages
+- **60 landmarks** — 5 biomes × 12 kinds, on a walkable ring continent, each
+  interactable for cores, healing or ultimate charge plus a line of lore
+- **48 quests** — 12 hunts + 20 culls + 16 pilgrimages, chained end to end:
+  finishing one link auto-accepts the next and points the way
 - **32 achievements**, **73 codex entries**, **endless mode** waves
 
 ## How to play
@@ -38,7 +46,9 @@ at the centre; death costs half your star cores, never your save.
 - Attack: mouse click / J — 3-hit starblade combo
 - Roll: Space / K — i-frames through rings and charges
 - Ultimate: Q — starfall strike when charged
-- Map: M (gold vs violet regions, hunt route, landmarks) · Codex: C · Mute: N
+- Interact: E at landmarks · Map: M (gold vs violet, full ring continent) ·
+  Codex: C · Mute: N
+- Step-by-step guide: move → roll through the red ring → follow the ripples
 - Touch: virtual joystick + four buttons. Progress auto-saves locally.
 
 ## Screenshots

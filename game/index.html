@@ -56,13 +56,17 @@ body.touch #touch{display:flex}
 #nub{width:50px;height:50px;border-radius:50%;background:#ffd977cc;position:absolute;left:34px;top:34px}
 .tbtns{display:grid;grid-template-columns:repeat(2,64px);gap:10px;pointer-events:auto}
 .tbtns button{width:64px;height:64px;border-radius:50%;padding:0;font-size:13px;background:#1a0b33cc}
+#pMap .card{max-width:800px;padding:12px 18px;overflow:hidden}
+#pMap .btnrow{margin-top:8px}
+#pMap h2{font-size:20px;margin-bottom:2px}
+#mapCv{position:static;display:block;width:auto;max-width:100%;height:min(430px,calc(100vh - 288px));margin:8px auto 0;border-radius:12px}
 @media(max-width:640px){#top h1{font-size:15px}#hook{display:none}.choices{grid-template-columns:1fr}.card{padding:16px}
  #toast{top:78px;font-size:12.5px}#counts{white-space:normal;font-size:10.5px;line-height:1.4}}
 </style></head><body>
 <div id="wrap">
  <div id="top">
   <h1>星骸猎场 <small>STARFALL HUNTER</small></h1>
-  <div id="hook">陨星污染了大陆——<b>每净化一只星骸巨兽，它脚下的地形、天气与怪物当场变样</b>，地图一刀一刀打回来。跟着<b>咆哮涟漪</b>走。</div>
+  <div id="hook"><b>净化巨兽，它脚下的土地当场翻金</b>——顺咆哮涟漪的亮弧走。</div>
   <span class="pill">❤ <b id="hp">100</b></span>
   <span class="pill">✦ 星核 <b id="cores">0</b></span>
   <span class="pill">🗺 净化 <b id="pur">0/5</b></span>
@@ -76,7 +80,8 @@ body.touch #touch{display:flex}
     <div id="stick"><div id="nub"></div></div>
     <div class="tbtns">
       <button id="tAtk">⚔ 斩</button><button id="tRoll">🌀 滚</button>
-      <button id="tUlt">🌠 大招</button><button id="tMap">🗺 地图</button>
+      <button id="tUlt">🌠 大招</button><button id="tAct">◆ 互动</button>
+      <button id="tMap">🗺 地图</button>
     </div>
   </div>
   <div class="panel on" id="pStart"><div class="card">
@@ -84,7 +89,7 @@ body.touch #touch{display:flex}
     <p>陨星碎片把环形大陆染成<b style="color:#c9a6ff">紫黑污染区</b>。你提星刃猎杀星骸巨兽——<b style="color:#ffd977">每净化一只，它脚下立刻翻成金色净化区</b>：地形回春、天气放晴、怪物退化。净化 5 大区域，唤醒中央的最终巨兽。</p>
     <h3>怎么玩（10 秒上手）</h3>
     <p>🏃 <b>WASD / 摇杆 / 点地</b>移动　⚔ <b>鼠标点击 / J</b> 连段斩（3 连击）　🌀 <b>空格 / K</b> 翻滚（无敌帧）　🌠 <b>Q</b> 星陨大招<br>
-    👂 巨兽的<b>咆哮涟漪</b>会从它所在方向一圈圈扩来——涟漪越密越近，顺着走。🗺 <b>M</b> 地图　📖 <b>C</b> 图鉴　🔇 静音是 <b>N</b>　💾 自动存档，死亡掉一半星核、不清档。</p>
+    👂 巨兽的<b>咆哮涟漪</b>朝你一侧的亮弧指方向，顺着走。◆ 靠近地标按 <b>E</b> 互动　🗺 <b>M</b> 地图　📖 <b>C</b> 图鉴　🔇 静音是 <b>N</b>　💾 自动存档，死亡掉一半星核、不清档。</p>
     <div class="btnrow">
       <button id="bStart">⚔ 提刃出发</button>
       <button class="ghost" id="bContinue">继续存档</button>
@@ -98,7 +103,7 @@ body.touch #touch{display:flex}
   </div></div>
   <div class="panel" id="pMap"><div class="card">
     <h2>🗺 环形大陆</h2><p>紫黑＝污染，金色＝已净化。金线是你的猎杀路线，✦ 是巨兽，◆ 是地标。步行可横穿全图。</p>
-    <canvas id="mapCv" width="780" height="460" style="position:static;width:100%;height:auto;border-radius:12px;margin-top:10px"></canvas>
+    <canvas id="mapCv" width="780" height="460"></canvas>
     <div class="btnrow"><button id="bMapClose">回到猎场</button></div>
   </div></div>
   <div class="panel" id="pCodex"><div class="card">
@@ -116,7 +121,7 @@ body.touch #touch{display:flex}
  </div>
  <div id="counts"></div>
 </div>
-<!-- 98 modules, load order is the design: data tables first, then combat,
+<!-- 112 modules, load order is the design: data tables first, then combat,
      panels, draw layers, shot director and the main loop last. -->
 <script src="src/01-biomes-1-3-ash-frost-mire.js"></script>
 <script src="src/02-biomes-4-5-dune-reef-five-total.js"></script>
@@ -141,6 +146,12 @@ body.touch #touch{display:flex}
 <script src="src/21-five-regions-ring-and-sixty-landmark-positions.js"></script>
 <script src="src/22-canvas-context-dpr-aware-resize.js"></script>
 <script src="src/23-state-S-player-stats-and-world-arrays.js"></script>
+<script src="src/24-hazard-telegraphs-red-circles-sectors.js"></script>
+<script src="src/25-vine-walls-block-the-hunter.js"></script>
+<script src="src/26-beast-weak-points-x1-7.js"></script>
+<script src="src/27-beast-mechanisms-charge-ice-ring-summon.js"></script>
+<script src="src/28-beast-mechanisms-burrow-breath-dive-armor.js"></script>
+<script src="src/29-beast-mechanisms-twin-slam-slow-vine-final.js"></script>
 <script src="src/30-save-starfall-progress.js"></script>
 <script src="src/31-load-starfall-progress.js"></script>
 <script src="src/32-sparse-high-tone-audio.js"></script>
@@ -184,6 +195,9 @@ body.touch #touch{display:flex}
 <script src="src/72-particles-floats-ambient-notes.js"></script>
 <script src="src/73-world-update-orchestrator.js"></script>
 <script src="src/74-purification-hud-and-bossbar.js"></script>
+<script src="src/75-quest-chain-48-linked.js"></script>
+<script src="src/76-step-guide-move-roll-ripple.js"></script>
+<script src="src/77-landmark-interact-rewards-lore.js"></script>
 <script src="src/78-starfall-night-gradient-backdrop.js"></script>
 <script src="src/79-violet-corruption-vs-gold-purified.js"></script>
 <script src="src/80-five-biome-texture-speckle.js"></script>
@@ -207,12 +221,17 @@ body.touch #touch{display:flex}
 <script src="src/98-floating-damage-text.js"></script>
 <script src="src/99-draw-every-frame-layer-order.js"></script>
 <script src="src/100-counts-strip-always-on.js"></script>
+<script src="src/101-beast-kind-features-wings-antlers-crystal.js"></script>
 <script src="src/102-start-game-first-mobs-ready.js"></script>
 <script src="src/103-start-buttons-normal-endless.js"></script>
 <script src="src/104-continue-save-load-purified.js"></script>
 <script src="src/105-respawn-at-purified-region.js"></script>
 <script src="src/106-win-screen-endless-or-stay.js"></script>
 <script src="src/107-boot-resize-spawn-beasts.js"></script>
+<script src="src/109-boundary-seam-gold-vs-thorn.js"></script>
+<script src="src/110-quest-card-chain-progress.js"></script>
+<script src="src/111-target-arrow-name-distance.js"></script>
+<script src="src/112-v2-self-check-twelve-mechanisms.js"></script>
 <script src="src/108-shot-director-busiest-frame.js"></script>
 <script src="src/113-main-loop-fixed-step-clamp.js"></script>
 <script src="src/114-loop-ignition-first-frame.js"></script>

@@ -6,6 +6,7 @@ addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;
  if(e.key.toLowerCase()==="j")attack();
  if(e.key.toLowerCase()==="k")roll();
  if(e.key.toLowerCase()==="q")ult();
+ if(e.key.toLowerCase()==="e")interactLandmark();
  if(e.key.toLowerCase()==="n"){S.muted=!S.muted;toast(S.muted?"🔇 已静音":"🔊 声音开")}
  if(e.key.toLowerCase()==="m")toggleMap();
  if(e.key.toLowerCase()==="c")toggleCodex();

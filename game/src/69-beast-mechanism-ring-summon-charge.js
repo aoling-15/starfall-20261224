@@ -1,8 +1,13 @@
-// 巨兽机制分发：扩环、召唤护体幼体、冲锋扑击、拖拽减速各走一路。
+// 巨兽机制分发：12 只巨兽 12 种机制各走一路，终焉轮换五招。
+const MECH_DISPATCH={
+ charge:mechCharge,ring:mechRing,summon:mechSummon,
+ burrow:mechBurrow,breath:mechBreath,dive:mechDive,armor:mechArmor,
+ twin:mechTwin,slam:mechSlam,slow:mechSlow,vine:mechVine,final:mechFinal,
+};
+function beastMechanismKind(kind,b,dx,dy,d,p){
+ const fn=MECH_DISPATCH[kind];
+ if(fn)fn(b,dx,dy,d,p);
+}
 function beastMechanism(b,dx,dy,d,p){
-   if(b.kind==="ring"||b.kind==="slam"||b.kind==="final")
-    S.ripples.push({x:b.x,y:b.y,r:60,max:560,gold:false,life:1,hurt:true,dmg:b.dmg});
-   else if(b.kind==="summon"){for(let i=0;i<3;i++)spawnMob(false);toast("🫧 "+b.name+" 召唤了护体幼体")}
-   else if(b.kind==="charge"||b.kind==="dive"||b.kind==="burrow"){b.x+=dx/d*330;b.y+=dy/d*330;S.shake=7}
-   else if(b.kind==="slow"){p.x-=dx/d*40;p.y-=dy/d*40}
+ beastMechanismKind(b.kind,b,dx,dy,d,p);
 }

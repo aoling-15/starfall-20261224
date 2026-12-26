@@ -7,7 +7,7 @@ function updatePlayer(dt){const p=S.p;
  if(clickTarget&&!mx&&!my){const dx=clickTarget.x-p.x,dy=clickTarget.y-p.y,d=Math.hypot(dx,dy);
   if(d<24)clickTarget=null;else{mx=dx/d;my=dy/d}}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
- const spd=300*S.stats.speed*(p.roll>0?2.5:1);
+ const spd=300*S.stats.speed*(p.roll>0?2.5:1)*(S.slowT>0&&p.roll<=0?.45:1);
  if(p.roll>0)p.roll-=dt;
  if(ml>.08){p.face=Math.atan2(my,mx);p.x+=mx*spd*dt;p.y+=my*spd*dt;S.distance+=spd*dt}
  p.x=Math.max(40,Math.min(W-40,p.x));p.y=Math.max(40,Math.min(H-40,p.y));
